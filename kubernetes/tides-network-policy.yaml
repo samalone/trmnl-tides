@@ -24,7 +24,7 @@ spec:
               app.kubernetes.io/component: proxy
       ports:
         - protocol: TCP
-          port: 80
+          port: 8080
   egress:
     # DNS (CoreDNS).
     - to:
