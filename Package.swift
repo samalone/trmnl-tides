@@ -41,6 +41,9 @@ let package = Package(
                     package: "hummingbird"
                 ),
             ],
+            resources: [
+                .copy("Resources")
+            ],
             swiftSettings: [
                 .unsafeFlags(
                     ["-cross-module-optimization"],

@@ -141,6 +141,12 @@ public extension HBApplication {
     func configure() throws {
         encoder = JSONEncoder()
         
+        // Add static file middleware before setting up routes
+        // This will serve files from the "Resources" directory.
+        // Note that these are served from the root of the application.
+        middleware.add(HBFileMiddleware(ResourceManager.getResourcesDirectoryPath(),
+                                        application: self))
+        
         router.get("/tides") { request async throws -> Output in
             let session = URLSession.shared
             
@@ -148,6 +154,11 @@ public extension HBApplication {
             // If the station isn't just digits, throw an error.
             if !station.allSatisfy(\.isNumber) {
                 throw HBHTTPError(.badRequest, message: "Invalid NOAA tide station ID")
+            }
+            
+            let units = request.uri.queryParameters["units"] ?? "english"
+            if units != "english" && units != "metric" {
+                throw HBHTTPError(.badRequest, message: "Invalid units")
             }
             
             // We perform all calculations in GMT, but convert the result to
@@ -158,7 +169,7 @@ public extension HBApplication {
             }
 
             // Retrieve the latest tide information for the station.
-            guard let latestURL = URL(string: "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=\(station)&product=predictions&datum=MLLW&time_zone=gmt&units=english&application=Llamagraphics&format=json") else {
+            guard let latestURL = URL(string: "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?date=latest&station=\(station)&product=predictions&datum=MLLW&time_zone=gmt&units=\(units)&application=Llamagraphics&format=json") else {
                 throw HBHTTPError(.internalServerError)
             }
             let response = try await session.data(from: latestURL)
@@ -170,7 +181,7 @@ public extension HBApplication {
             
             let now = coopsQueryFormatter.string(from: Date())
             // We specify a 25 hour range to guarantee that we get at least 4 tides.
-            guard let highLowURL = URL(string: "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=\(station)&product=predictions&datum=MLLW&time_zone=gmt&units=english&application=Llamagraphics&format=json&interval=hilo&begin_date=\(now)&range=25") else {
+            guard let highLowURL = URL(string: "https://api.tidesandcurrents.noaa.gov/api/prod/datagetter?station=\(station)&product=predictions&datum=MLLW&time_zone=gmt&units=\(units)&application=Llamagraphics&format=json&interval=hilo&begin_date=\(now)&range=25") else {
                 throw HBHTTPError(.internalServerError)
             }
             let highLowResponse = try await session.data(from: highLowURL)
