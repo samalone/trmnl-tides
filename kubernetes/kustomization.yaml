@@ -5,10 +5,11 @@ resources:
   - tides-deploy.yaml
   - tides-server-httproute.yaml
   - tides-network-policy.yaml
-# Pin the image by digest (rebuilt 2026-12-01 for CVE-2026-111497) rather than the floating
+# Pin the image by digest (rebuilt 2026-12-08: swift-nio updates, Swift 6.4.2
+# builder, fixed OpenSSL/libzstd/util-linux; multi-arch index) rather than the floating
 # :dev tag, so a restart can't silently pick up a different build and
 # Vigilant can tell what runs. Replace with a version tag once the image is
 # published with one.
 images:
   - name: llamagraphics/trmnl-tides
-    digest: sha256:5e1656c2cc566c696cb7c99dc0faf82fc773c6429f94d37901c798cc0077c78d
+    digest: sha256:e2bb6fc40bac678953dee10b1030eb6e496d5ff4c41143bda117b159276b9cee
