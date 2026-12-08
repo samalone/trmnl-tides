@@ -25,7 +25,11 @@ else
     docker buildx create --name multiplatform --use
 fi
 
+# --pull and --no-cache-filter run: the runtime stage's apt-get dist-upgrade
+# layer is keyed only on its command text, so a cached copy would ship the
+# same vulnerable packages a "rebuild for fixed Ubuntu packages" meant to fix.
 docker buildx build \
+    --pull --no-cache-filter run \
     --platform linux/arm64,linux/amd64 \
     --build-arg REVISION=$revision \
     --build-arg VERSION=$version \

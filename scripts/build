@@ -9,7 +9,9 @@ then
     tags+=(--tag llamagraphics/trmnl-tides:latest --tag ghcr.io/samalone/trmnl-tides:latest)
 fi
 
+# --pull and --no-cache-filter run: see scripts/buildx.
 DOCKER_BUILDKIT=1 docker build \
+    --pull --no-cache-filter run \
     --build-arg REVISION=$revision \
     --build-arg VERSION=$version \
     ${tags[@]} .

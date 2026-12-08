@@ -49,7 +49,7 @@ RUN [ -d /build/Resources ] && { mv /build/Resources ./Resources && chmod -R a-w
 # ================================
 # Run image
 # ================================
-FROM ubuntu:noble
+FROM ubuntu:noble AS run
 
 # I found instructions for labeling the image at
 # https://blog.scottlowe.org/2017/11/08/how-tag-docker-images-git-commit-information/
