@@ -1,0 +1,7 @@
+{
+  "database": "dolt",
+  "backend": "dolt",
+  "dolt_mode": "embedded",
+  "dolt_database": "tides",
+  "project_id": "3e3179bc-ec17-4872-acc1-b2c0b4d0bf41"
+}
