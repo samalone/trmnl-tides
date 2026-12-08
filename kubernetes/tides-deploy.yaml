@@ -14,6 +14,9 @@ spec:
       labels:
         app: tides-server
     spec:
+      # The server never calls the Kubernetes API, so don't mount a
+      # service-account token it could leak (ProperCourse pc-5jw.3).
+      automountServiceAccountToken: false
       containers:
         - name: tides-server
           image: llamagraphics/trmnl-tides:dev
