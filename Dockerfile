@@ -1,7 +1,9 @@
 # ================================
 # Build image
 # ================================
-FROM swift:6.0-noble AS build
+# Pinned to a patch release: 6.4.0 can't link --static-swift-stdlib with
+# Foundation, and a local swift:6.4-noble can be a stale 6.4.0 pull.
+FROM swift:6.4.2-noble AS build
 
 # Install OS updates and, if needed, sqlite3
 RUN export DEBIAN_FRONTEND=noninteractive DEBCONF_NONINTERACTIVE_SEEN=true \
@@ -29,10 +31,15 @@ RUN swift build -c release --static-swift-stdlib
 WORKDIR /staging
 
 # Copy main executable to staging area
-RUN cp "$(swift build --package-path /build -c release --show-bin-path)/Server" ./
+RUN cp "$(swift build --package-path /build -c release --static-swift-stdlib --show-bin-path)/Server" ./
 
-# Copy resources bundled by SPM to staging area
-RUN find -L "$(swift build --package-path /build -c release --show-bin-path)/" -regex '.*\.resources$' -exec cp -Ra {} ./ \;
+# Copy resources bundled by SPM to staging area. Swift 6.4's swift-build names
+# them *.bundle (≤ 6.3: *.resources); match both, or the image silently ships
+# without them. Ask for the bin path with the same flags as the build.
+RUN find -L "$(swift build --package-path /build -c release --static-swift-stdlib --show-bin-path)/" \
+      -maxdepth 1 \( -name '*.resources' -o -name '*.bundle' \) -exec cp -Ra {} ./ \;
+# Fail the build if the App target's bundle didn't make it.
+RUN ls -d ./trmnl-tides_App.resources ./trmnl-tides_App.bundle 2>/dev/null | grep -q .
 
 # Copy any resources from the public directory and views directory if the directories exist
 # Ensure that by default, neither the directory nor any of its contents are writable.

@@ -12,7 +12,8 @@ public enum ResourceManager {
         let possiblePaths = [
             "Sources/App/Resources",         // Development - relative to working directory
             "Resources",                     // Production - relative to working directory
-            "/app/trmnl-tides_App.resources/Resources",                // Docker container common location
+            "/app/trmnl-tides_App.bundle/Resources",                   // Docker, Swift 6.4+ (swift-build)
+            "/app/trmnl-tides_App.resources/Resources",                // Docker, Swift ≤ 6.3
             "../Resources",                  // One directory up
             "./Resources"                    // Explicit current directory
         ]
